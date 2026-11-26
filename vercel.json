@@ -1,8 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "framework": null,
-  "installCommand": "npm ci --prefix mobile",
-  "buildCommand": "CI=1 EXPO_NO_TELEMETRY=1 npm run export:web",
+  "installCommand": "npm install --prefix mobile",
+  "buildCommand": "CI=1 EXPO_NO_TELEMETRY=1 npm run export:web && test -f dist-web/index.html",
   "outputDirectory": "dist-web",
   "functions": {
     "api/brokers/connect.js": { "maxDuration": 60 },
@@ -22,7 +21,7 @@
     { "source": "/portal/pending", "destination": "/portal/pending/index.html" },
     { "source": "/portal/pending/", "destination": "/portal/pending/index.html" },
     {
-      "source": "/((?!api/|_expo/|assets/|favicon.ico|.*\\..*).*)",
+      "source": "/((?!api/).*)",
       "destination": "/index.html"
     }
   ]

@@ -1,5 +1,5 @@
 {
-  "name": "edges-ea-control",
+  "name": "botrix",
   "private": true,
   "version": "1.0.0",
   "description": "Biohost / BOTRIX EA control + Mentors Portal (Expo web)",
@@ -7,8 +7,9 @@
     "node": "26.x"
   },
   "scripts": {
-    "export:web": "cd mobile && npx expo export --platform web --output-dir ../dist-web && node ../scripts/publish-static.js",
+    "export:web": "rm -rf dist-web && mkdir -p dist-web && cd mobile && npx expo export --platform web --output-dir ../dist-web && node ../scripts/publish-static.js",
     "start:static": "npx --yes serve -s dist-web -l 8099",
+
 
     "supabase:apply": "node scripts/apply-supabase-schema.mjs",
     "supabase:verify": "node scripts/verify-supabase-tables.mjs",
