@@ -1,8 +1,8 @@
 /**
- * Hobby plan allows ≤12 Serverless Functions. All /api/* routes dispatch
- * through this single catch-all so client URLs stay unchanged.
- * Implementations live in /server/handlers (not under /api) so they are not
- * counted as separate functions. Static requires keep Vercel NFT bundling.
+ * Hobby ≤12 functions: single entry. vercel.json rewrites
+ * `/api/:path+` → `/api/go?__path=:path+` so nested routes
+ * (licenses/status, brokers/connect, …) reach this handler.
+ * Implementations in /server/handlers (not counted as functions).
  */
 const HANDLERS = {
   brokers: require('../server/handlers/brokers/index.js'),
@@ -35,22 +35,24 @@ const HANDLERS = {
   'subscriptions/submit': require('../server/handlers/subscriptions/submit.js'),
 };
 
-function pathParts(req) {
-  let parts = req.query && req.query.path;
-  if (parts == null || parts === '') {
-    const u = new URL(req.url || '/', 'http://localhost');
-    const raw = u.pathname.replace(/^\/api\/?/, '');
-    return raw.split('/').filter(Boolean);
-  }
-  if (Array.isArray(parts)) return parts.map(String).filter(Boolean);
-  return String(parts)
-    .split('/')
-    .filter(Boolean);
+function routeKey(req) {
+  const u = new URL(req.url || '/', 'http://localhost');
+  let raw =
+    u.searchParams.get('__path') ||
+    (req.query && (req.query.__path || req.query.path)) ||
+    '';
+  if (Array.isArray(raw)) raw = raw.filter(Boolean).join('/');
+  raw = String(raw || '').replace(/^\/+/, '').replace(/\/+$/, '');
+  if (raw) return raw;
+
+  // Fallback: parse pathname (/api/go or /api/licenses/status)
+  let pathname = u.pathname || '';
+  pathname = pathname.replace(/^\/api\/go\/?/, '').replace(/^\/api\/?/, '');
+  return pathname.split('/').filter(Boolean).join('/');
 }
 
-module.exports = async function apiCatchAll(req, res) {
-  const parts = pathParts(req);
-  const key = parts.join('/');
+module.exports = async function apiGateway(req, res) {
+  const key = routeKey(req);
   const handler = HANDLERS[key];
   if (!handler) {
     res.statusCode = 404;
@@ -61,5 +63,4 @@ module.exports = async function apiCatchAll(req, res) {
   return handler(req, res);
 };
 
-/** Connect / scan proxies may need headroom; Hobby allows up to 60s. */
 module.exports.config = { maxDuration: 60 };

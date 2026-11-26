@@ -6,12 +6,16 @@
   "buildCommand": "CI=1 EXPO_NO_TELEMETRY=1 npm run export:web && test -f dist-web/index.html",
   "outputDirectory": "dist-web",
   "functions": {
-    "api/[...path].js": {
+    "api/go.js": {
       "maxDuration": 60,
       "includeFiles": "server/handlers/**"
     }
   },
   "rewrites": [
+    {
+      "source": "/api/((?!go(?:/|$)).*)",
+      "destination": "/api/go?__path=$1"
+    },
     { "source": "/portal", "destination": "/portal/index.html" },
     { "source": "/portal/", "destination": "/portal/index.html" },
     { "source": "/portal/dashboard", "destination": "/portal/dashboard/index.html" },

@@ -1,7 +1,6 @@
 /**
  * Local brokers API for Expo web proofs (port 8787).
- * Uses the same handlers as Vercel /api/* (via _handlers + catch-all map).
- * Optional: BROKER_API_URL env (never put passwords on argv).
+ * Same gateway as Vercel: api/go.js + server/handlers.
  */
 import http from 'http';
 import { createRequire } from 'module';
@@ -10,16 +9,16 @@ import path from 'path';
 
 const require = createRequire(import.meta.url);
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const catchAll = require(path.join(__dirname, '[...path].js'));
+const gateway = require(path.join(__dirname, 'go.js'));
 
 const PORT = Number(process.env.BROKERS_DEV_PORT || 8787);
 
 function dispatch(req, fakeRes, apiPath) {
   const url = new URL(req.url || '/', `http://127.0.0.1:${PORT}`);
   const suffix = apiPath.replace(/^\/api\/?/, '');
-  req.url = `/api/${suffix}${url.search}`;
-  req.query = { path: suffix.split('/').filter(Boolean) };
-  return catchAll(req, fakeRes);
+  req.url = `/api/go?__path=${encodeURIComponent(suffix)}${url.search ? '&' + url.search.slice(1) : ''}`;
+  req.query = { __path: suffix };
+  return gateway(req, fakeRes);
 }
 
 const server = http.createServer(async (req, res) => {
@@ -35,32 +34,6 @@ const server = http.createServer(async (req, res) => {
 
   try {
     const p = url.pathname;
-    const map = [
-      ['/api/brokers', '/api/brokers'],
-      ['/brokers', '/api/brokers'],
-      ['/api/brokers/connect', '/api/brokers/connect'],
-      ['/brokers/connect', '/api/brokers/connect'],
-      ['/api/brokers/health', '/api/brokers/health'],
-      ['/brokers/health', '/api/brokers/health'],
-      ['/api/brokers/account', '/api/brokers/account'],
-      ['/brokers/account', '/api/brokers/account'],
-      ['/api/brokers/order', '/api/brokers/order'],
-      ['/brokers/order', '/api/brokers/order'],
-      ['/api/brokers/symbols', '/api/brokers/symbols'],
-      ['/brokers/symbols', '/api/brokers/symbols'],
-      ['/api/scan', '/api/scan'],
-      ['/scan', '/api/scan'],
-      ['/api/scan/status', '/api/scan/status'],
-      ['/scan/status', '/api/scan/status'],
-      ['/api/scan/auto', '/api/scan/auto'],
-      ['/scan/auto', '/api/scan/auto'],
-    ];
-    for (const [from, to] of map) {
-      if (p === from) {
-        await dispatch(req, fakeRes, to);
-        return;
-      }
-    }
     if (p === '/health') {
       res.setHeader('Content-Type', 'application/json');
       res.end(
@@ -71,9 +44,9 @@ const server = http.createServer(async (req, res) => {
       );
       return;
     }
-    // Generic /api/* for local portal testing
-    if (p.startsWith('/api/')) {
-      await dispatch(req, fakeRes, p);
+    if (p.startsWith('/api/') || p.startsWith('/brokers') || p.startsWith('/scan')) {
+      const apiPath = p.startsWith('/api/') ? p : `/api${p}`;
+      await dispatch(req, fakeRes, apiPath);
       return;
     }
     res.statusCode = 404;
@@ -87,5 +60,4 @@ const server = http.createServer(async (req, res) => {
 
 server.listen(PORT, '127.0.0.1', () => {
   console.log(`[brokers-api] listening on http://127.0.0.1:${PORT}`);
-  console.log(`[brokers-api] catch-all handlers under api/_handlers`);
 });
