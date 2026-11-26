@@ -4,8 +4,8 @@
  * 2) Cloud put + lookup (any browser)
  * 3) sessionFromLicense mapping
  */
-import put from '../api/licenses/put.js';
-import lookup from '../api/licenses/lookup.js';
+import put from '../server/handlers/licenses/put.js';
+import lookup from '../server/handlers/licenses/lookup.js';
 import { Readable } from 'stream';
 
 function normalizeLicenseKey(raw) {

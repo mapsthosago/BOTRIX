@@ -5,6 +5,12 @@
   "installCommand": "npm install --prefix mobile",
   "buildCommand": "CI=1 EXPO_NO_TELEMETRY=1 npm run export:web && test -f dist-web/index.html",
   "outputDirectory": "dist-web",
+  "functions": {
+    "api/[...path].js": {
+      "maxDuration": 60,
+      "includeFiles": "server/handlers/**"
+    }
+  },
   "rewrites": [
     { "source": "/portal", "destination": "/portal/index.html" },
     { "source": "/portal/", "destination": "/portal/index.html" },
