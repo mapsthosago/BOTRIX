@@ -13,13 +13,18 @@ function normalizeSupabaseUrl(raw) {
 }
 
 function readSupabaseUrl() {
+  // Prefer Biohost-prefixed secrets so ambient Lumo env is not reused.
   return normalizeSupabaseUrl(
-    process.env.SUPABASE_URL || process.env.EXPO_PUBLIC_SUPABASE_URL || '',
+    process.env.BIOHOST_SUPABASE_URL ||
+      process.env.SUPABASE_URL ||
+      process.env.EXPO_PUBLIC_SUPABASE_URL ||
+      '',
   );
 }
 
 function readServiceRoleKey() {
   return (
+    process.env.BIOHOST_SUPABASE_SERVICE_ROLE_KEY ||
     process.env.SUPABASE_SERVICE_ROLE_KEY ||
     process.env.supabase ||
     ''
@@ -28,6 +33,7 @@ function readServiceRoleKey() {
 
 function readAnonKey() {
   return (
+    process.env.BIOHOST_SUPABASE_ANON_KEY ||
     process.env.SUPABASE_ANON_KEY ||
     process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ||
     ''

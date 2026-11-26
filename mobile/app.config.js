@@ -1,7 +1,6 @@
 /**
- * Inject Supabase URL/anon into Expo `extra` at build time from env.
- * Prefer SUPABASE_* Cloud/Vercel secrets; EXPO_PUBLIC_* also accepted.
- * Values are never hardcoded.
+ * Biohost: prefer BIOHOST_* secrets so we never bake Lumo host env by accident.
+ * Set BIOHOST_USE_SUPABASE=1 to inject URL/anon into Expo extra.
  */
 function normalizeSupabaseUrl(raw) {
   let url = String(raw || '')
@@ -13,23 +12,31 @@ function normalizeSupabaseUrl(raw) {
 }
 
 module.exports = ({ config }) => {
-  const supabaseUrl = normalizeSupabaseUrl(
-    process.env.SUPABASE_URL ||
-      process.env.EXPO_PUBLIC_SUPABASE_URL ||
-      '',
-  );
-  const supabaseAnonKey =
-    process.env.SUPABASE_ANON_KEY ||
-    process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ||
-    '';
+  const allow =
+    String(process.env.BIOHOST_USE_SUPABASE || '').trim() === '1';
+  const supabaseUrl = allow
+    ? normalizeSupabaseUrl(
+        process.env.BIOHOST_SUPABASE_URL ||
+          process.env.SUPABASE_URL ||
+          process.env.EXPO_PUBLIC_SUPABASE_URL ||
+          '',
+      )
+    : '';
+  const supabaseAnonKey = allow
+    ? process.env.BIOHOST_SUPABASE_ANON_KEY ||
+      process.env.SUPABASE_ANON_KEY ||
+      process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ||
+      ''
+    : '';
 
   return {
     ...config,
     extra: {
       ...(config.extra || {}),
-      publicWebPath: '/ea-control',
+      publicWebPath: '/biohost',
       supabaseUrl: supabaseUrl || undefined,
       supabaseAnonKey: supabaseAnonKey || undefined,
+      biohostUseSupabase: allow,
     },
   };
 };

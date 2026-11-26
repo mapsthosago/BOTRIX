@@ -10,6 +10,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import {
   normalizeSupabaseUrl,
+  readSupabaseAccessToken,
   readSupabaseServiceRoleKey,
   readSupabaseUrl,
   secretStatus,
@@ -20,7 +21,7 @@ const root = path.join(__dirname, '..');
 
 const url = readSupabaseUrl();
 const serviceKey = readSupabaseServiceRoleKey();
-const accessToken = (process.env.SUPABASE_ACCESS_TOKEN || '').trim();
+const accessToken = readSupabaseAccessToken();
 const status = secretStatus();
 
 console.log('Secret names:', JSON.stringify(status));
@@ -179,7 +180,7 @@ async function main() {
     `Apply manually: Supabase → SQL → New query → paste ${path.relative(root, combinedPath)} → Run.`,
   );
   console.warn(
-    'Or add Cloud Agent secret SUPABASE_ACCESS_TOKEN (Management API) and re-run supabase:apply.',
+    'Or add Cursor secret SUPABASE_ACCESS_TOKEN2 (Management API sbp_ token) and re-run supabase:apply.',
   );
   // Soft exit: bucket may already be done; tables still need manual SQL.
   process.exit(0);

@@ -48,16 +48,20 @@ export function getSupabaseConfig(): {
   configured: boolean;
 } {
   const extra = readExtra();
+  // Prefer Biohost-prefixed env so Lumo agent secrets are not reused.
   const url =
     runtimeUrl ||
     (typeof process !== 'undefined' &&
-      (process.env.EXPO_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL)) ||
+      (process.env.BIOHOST_SUPABASE_URL ||
+        process.env.EXPO_PUBLIC_SUPABASE_URL ||
+        process.env.SUPABASE_URL)) ||
     extra.supabaseUrl ||
     null;
   const anonKey =
     runtimeAnonKey ||
     (typeof process !== 'undefined' &&
-      (process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ||
+      (process.env.BIOHOST_SUPABASE_ANON_KEY ||
+        process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ||
         process.env.SUPABASE_ANON_KEY)) ||
     extra.supabaseAnonKey ||
     null;

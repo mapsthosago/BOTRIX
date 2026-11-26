@@ -9,3 +9,11 @@ artifacts/
 mobile/node_modules/
 mobile/.expo/
 supabase/.temp/
+
+# Biohost local secrets / project metadata (never commit)
+.biohost-project-ref
+.env
+.env.*
+!.env.example
+*.local.env
+/tmp/
