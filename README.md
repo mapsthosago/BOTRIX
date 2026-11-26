@@ -69,7 +69,9 @@ Local: `npm run brokers:dev` → `http://127.0.0.1:8787` (Expo web on `:8081` ca
 
 Prefer a **single** Production project (**botrixea** → `botrixea.vercel.app`) linked to `mapsthosago/BOTRIX` `main`.
 
-`vercel.json`: `npm install --prefix mobile`, `export:web` → **`outputDirectory: dist-web`** (asserts `dist-web/index.html`). SPA catch-all `/((?!api/).*)` → `/index.html` (portal copies included; static `_expo`/assets win before rewrites). Root **`api/`** stays outside `dist-web`. Node `engines.node` **`26.x`**. Package name **`botrix`**.
+`vercel.json`: `npm install --prefix mobile`, `export:web` → **`outputDirectory: dist-web`** (asserts `dist-web/index.html`). SPA catch-all `/((?!api/).*)` → `/index.html`. **`regions: ["iad1"]`** (single region — Hobby rejects multi-region at Deploy). Function `maxDuration` capped for Hobby. Root **`api/`** outside `dist-web`. Node **`26.x`**. Package **`botrix`**.
+
+If Deploy still dies right after `Build …/.vercel/output` with no Error line: in Vercel → Project → Settings → Functions, keep **exactly one** Function Region.
 
 On the Vercel project that owns Production set:
 
