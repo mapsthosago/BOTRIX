@@ -67,16 +67,22 @@ Local: `npm run brokers:dev` → `http://127.0.0.1:8787` (Expo web on `:8081` ca
 
 ## Vercel
 
-`vercel.json` builds with `npm run export:web` into **`dist-web`** (static only). Root **`api/`** stays outside that folder so Vercel Serverless Functions receive project env at runtime.
+Prefer a **single** Production project (**botrixea** → `botrixea.vercel.app`) linked to `mapsthosago/BOTRIX` `main`.
+
+`vercel.json` uses Framework **Other** (`framework: null`), `npm ci --prefix mobile`, `export:web` → **`dist-web`**, plus SPA rewrites (portal + catch-all to `/index.html`; `/api/*` excluded). Root **`api/`** stays outside `dist-web` so Serverless Functions get project env at runtime.
 
 On the Vercel project that owns Production set:
 
-1. `SUPABASE_URL` + `SUPABASE_ANON_KEY` — baked into the static client via `mobile/app.config.js`
-2. `SUPABASE_SERVICE_ROLE_KEY` — **server-only** for `/api/licenses/*` (Generate Key cloud sync + Activate worldwide lookup). Never expose this in client env / `EXPO_PUBLIC_*`.
+1. Root Directory = repository root (not `mobile/`)
+2. Output Directory honored from `vercel.json` → `dist-web` (do not override to `.` or `mobile/dist`)
+3. `SUPABASE_URL` + `SUPABASE_ANON_KEY` (or `BIOHOST_*` + `BIOHOST_USE_SUPABASE=1`) — client via `mobile/app.config.js`
+4. `SUPABASE_SERVICE_ROLE_KEY` — **server-only** for `/api/licenses/*`. Never expose in client env / `EXPO_PUBLIC_*`.
 
 `/api/*` is served by Vercel functions and excluded from the SPA rewrite. After changing env vars, trigger a new deployment.
 
-Local static: `npx serve -s . -l 8099` → `http://127.0.0.1:8099/`
+If the site returns `DEPLOYMENT_NOT_FOUND`, the hostname has no successful Production deployment — reconnect Git → `main` and Redeploy (or Deploy) once the build succeeds.
+
+Local static: `npm run export:web && npm run start:static` → `http://127.0.0.1:8099/`
 
 ## Rebuild from source
 

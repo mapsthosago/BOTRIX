@@ -68,10 +68,12 @@ function ensureDarkEdgeHtml(file) {
   // Pre-JS bounce splash in <body> if export did not emit +html.tsx markup.
   if (!/id=["']lumo-boot-splash["']/i.test(html) || !/<div[^>]+id=["']lumo-boot-splash["']/i.test(html)) {
     const bootDiv =
-      '<div id="lumo-boot-splash" aria-hidden="true"><img src="/splash-mascot.png" alt="" width="168" height="168"/><p>Welcome to Lumo Edge Pro</p></div>';
+      '<div id="lumo-boot-splash" aria-hidden="true"><img src="/splash-mascot.png" alt="" width="168" height="168"/><p>Welcome to Biohost</p></div>';
     if (/<body[^>]*>/i.test(html)) {
       html = html.replace(/<body([^>]*)>/i, `<body$1>${bootDiv}`);
     }
+  } else {
+    html = html.replace(/Welcome to Lumo Edge Pro/g, 'Welcome to Biohost');
   }
   fs.writeFileSync(file, html);
 }
@@ -103,29 +105,34 @@ for (const p of ['portal', 'portal/dashboard', 'portal/pending']) {
 }
 fs.copyFileSync(path.join(dest, 'index.html'), path.join(dest, '404.html'));
 
-// Optional local convenience copy to repo root (does not overwrite api/)
-function copyDir(from, to) {
-  fs.mkdirSync(to, { recursive: true });
-  for (const ent of fs.readdirSync(from, { withFileTypes: true })) {
-    const a = path.join(from, ent.name);
-    const b = path.join(to, ent.name);
-    if (ent.isDirectory()) copyDir(a, b);
-    else fs.copyFileSync(a, b);
+// Optional local convenience copy to repo root (does not overwrite api/).
+// Skip on Vercel: outputDirectory is dist-web only; mirroring can confuse builds.
+const onVercel = String(process.env.VERCEL || '').trim() === '1';
+if (!onVercel) {
+  function copyDir(from, to) {
+    fs.mkdirSync(to, { recursive: true });
+    for (const ent of fs.readdirSync(from, { withFileTypes: true })) {
+      const a = path.join(from, ent.name);
+      const b = path.join(to, ent.name);
+      if (ent.isDirectory()) copyDir(a, b);
+      else fs.copyFileSync(a, b);
+    }
   }
+  for (const name of ['_expo', 'assets']) {
+    const from = path.join(dest, name);
+    if (fs.existsSync(from)) copyDir(from, path.join(root, name));
+  }
+  fs.copyFileSync(path.join(dest, 'index.html'), path.join(root, 'index.html'));
+  for (const name of brandFiles) {
+    const from = path.join(dest, name);
+    if (fs.existsSync(from)) fs.copyFileSync(from, path.join(root, name));
+  }
+  for (const p of ['portal', 'portal/dashboard', 'portal/pending']) {
+    fs.mkdirSync(path.join(root, p), { recursive: true });
+    fs.copyFileSync(path.join(dest, 'index.html'), path.join(root, p, 'index.html'));
+  }
+  fs.copyFileSync(path.join(dest, 'index.html'), path.join(root, '404.html'));
+  console.log('Published static Expo web to dist-web (+ root mirror; api/ untouched)');
+} else {
+  console.log('Published static Expo web to dist-web (Vercel; no root mirror; api/ untouched)');
 }
-for (const name of ['_expo', 'assets']) {
-  const from = path.join(dest, name);
-  if (fs.existsSync(from)) copyDir(from, path.join(root, name));
-}
-fs.copyFileSync(path.join(dest, 'index.html'), path.join(root, 'index.html'));
-for (const name of brandFiles) {
-  const from = path.join(dest, name);
-  if (fs.existsSync(from)) fs.copyFileSync(from, path.join(root, name));
-}
-for (const p of ['portal', 'portal/dashboard', 'portal/pending']) {
-  fs.mkdirSync(path.join(root, p), { recursive: true });
-  fs.copyFileSync(path.join(dest, 'index.html'), path.join(root, p, 'index.html'));
-}
-fs.copyFileSync(path.join(dest, 'index.html'), path.join(root, '404.html'));
-
-console.log('Published static Expo web to dist-web (+ root mirror; api/ untouched)');
