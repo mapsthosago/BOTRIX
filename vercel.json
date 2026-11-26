@@ -1,19 +1,10 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
   "regions": ["iad1"],
   "installCommand": "npm install --prefix mobile",
   "buildCommand": "CI=1 EXPO_NO_TELEMETRY=1 npm run export:web && test -f dist-web/index.html",
   "outputDirectory": "dist-web",
-  "functions": {
-    "api/brokers/connect.js": { "maxDuration": 15 },
-    "api/brokers/health.js": { "maxDuration": 10 },
-    "api/brokers/account.js": { "maxDuration": 15 },
-    "api/brokers/order.js": { "maxDuration": 15 },
-    "api/brokers/symbols.js": { "maxDuration": 15 },
-    "api/scan/index.js": { "maxDuration": 15 },
-    "api/scan/status.js": { "maxDuration": 10 },
-    "api/scan/auto.js": { "maxDuration": 15 }
-  },
   "rewrites": [
     { "source": "/portal", "destination": "/portal/index.html" },
     { "source": "/portal/", "destination": "/portal/index.html" },
