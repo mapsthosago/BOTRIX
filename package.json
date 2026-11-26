@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "description": "Biohost / BOTRIX EA control + Mentors Portal (Expo web)",
   "engines": {
-    "node": "20.x"
+    "node": "26.x"
   },
   "scripts": {
     "export:web": "cd mobile && npx expo export --platform web --output-dir ../dist-web && node ../scripts/publish-static.js",

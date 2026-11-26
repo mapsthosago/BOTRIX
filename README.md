@@ -69,7 +69,7 @@ Local: `npm run brokers:dev` → `http://127.0.0.1:8787` (Expo web on `:8081` ca
 
 Prefer a **single** Production project (**botrixea** → `botrixea.vercel.app`) linked to `mapsthosago/BOTRIX` `main`.
 
-`vercel.json` uses Framework **Other** (`framework: null`), `npm ci --prefix mobile`, `export:web` → **`dist-web`**, plus SPA rewrites (portal + catch-all to `/index.html`; `/api/*` excluded). Root **`api/`** stays outside `dist-web` so Serverless Functions get project env at runtime.
+`vercel.json` uses Framework **Other** (`framework: null`), `npm ci --prefix mobile`, `export:web` → **`dist-web`**, plus SPA rewrites (portal + catch-all to `/index.html`; `/api/*` excluded). Root **`api/`** stays outside `dist-web` so Serverless Functions get project env at runtime. Node via `engines.node` **`26.x`** (Vercel-supported on this project; not discontinued 20.x).
 
 On the Vercel project that owns Production set:
 
