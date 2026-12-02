@@ -1,6 +1,6 @@
 # Cyber Pulse
 
-Mobile-first MetaTrader-style robot hub. Deployed from this repo to Vercel (`biotrixeahost`).
+Mobile-first MetaTrader-style robot hub. Dark cyber aesthetic with original Cyber Pulse branding.
 
 ## Stack
 
@@ -11,7 +11,15 @@ Mobile-first MetaTrader-style robot hub. Deployed from this repo to Vercel (`bio
 
 ```bash
 npm install
-npm run dev
-npm run build
-npm run preview
+npm run dev      # local preview
+npm run build    # production build
+npm run preview  # serve production build
 ```
+
+## Features
+
+- Full-bleed cyber hero with brand-first Cyber Pulse identity
+- Robot fleet: START / QUOTES / REMOVE
+- ADD ROBOT / HOST ROBOT sheets
+- Bottom tabs: MetaTrader · Home · Settings
+- Notification affordance with mock pulse notes
